@@ -23,9 +23,6 @@ module "ec2" {
   alb_sg_id      = module.alb.alb_sg_id
   ssh_public_key = var.ssh_public_key
 
-  # project    = var.project
-  # environment = var.environment
-  # managed_by = var.managed_by
 }
 
 #####################
