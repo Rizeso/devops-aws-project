@@ -22,8 +22,8 @@ jobs:
 
       - name: Smoke test
         run: |
-          curl --fail --silent --show-error \
-               --retry 10 --retry-connrefused --retry-delay 1 \
+          curl --fail --no-progress-meter \
+               --retry 15 --retry-all-errors --retry-delay 1 \
                http://localhost:8000/health
 
       - name: Show container logs
