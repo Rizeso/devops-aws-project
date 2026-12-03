@@ -1,0 +1,31 @@
+name: App CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t devops-app:ci ./app
+
+      - name: Start container
+        run: docker run -d --name app -p 8000:8000 devops-app:ci
+
+      - name: Smoke test
+        run: |
+          curl --fail --no-progress-meter \
+               --retry 15 --retry-all-errors --retry-delay 1 \
+               http://localhost:8000/health
+
+      - name: Show container logs
+        if: always()
+        run: docker logs app
