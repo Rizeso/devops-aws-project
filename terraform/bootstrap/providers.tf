@@ -19,4 +19,13 @@ terraform {
 
 provider "aws" {
   region = var.aws_region
+
+  default_tags {
+    tags = {
+      Project     = "devops"
+      Environment = "shared"
+      Owner       = "KGruszczynski"
+      ManagedBy   = "terraform"
+    }
+  }
 }
