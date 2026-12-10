@@ -12,5 +12,5 @@ variable "github_repository" {
 variable "state_bucket" {
   description = "Bucket S3 z plikami stanu Terraform"
   type        = string
-  default     = "rizes-tf-lock4"
+  default     = "rizes-tf-lock5"
 }

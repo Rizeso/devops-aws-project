@@ -9,7 +9,7 @@ terraform {
   }
 
   backend "s3" {
-    bucket       = "rizes-tf-lock4"
+    bucket       = "rizes-tf-lock5"
     key          = "devops/lab/bootstrap/terraform.tfstate"
     region       = "eu-central-1"
     use_lockfile = true
