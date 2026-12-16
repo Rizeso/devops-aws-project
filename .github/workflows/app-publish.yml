@@ -1,0 +1,58 @@
+name: App Publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/app-publish.yml"
+
+permissions:
+  id-token: write # request the OIDC token from GitHub
+  contents: read  # needed by actions/checkout
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    env:
+      # Full image address: registry / repository : commit SHA on main
+      IMAGE: ${{ vars.ECR_REGISTRY }}/devops-app:${{ github.sha }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t "$IMAGE" ./app
+
+      # Never publish an image that does not start.
+      - name: Start container
+        run: docker run -d --name app -p 8000:8000 "$IMAGE"
+
+      - name: Smoke test
+        run: |
+          curl --fail --no-progress-meter \
+               --retry 15 --retry-all-errors --retry-delay 1 \
+               http://localhost:8000/health
+
+      - name: Show container logs
+        if: always()
+        run: docker logs app
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ECR_PUSH_ROLE_ARN }}
+          aws-region: eu-central-1
+
+      - name: Who am I
+        run: aws sts get-caller-identity
+
+      - name: Log in to ECR
+        run: |
+          aws ecr get-login-password --region eu-central-1 \
+            | docker login --username AWS --password-stdin "${{ vars.ECR_REGISTRY }}"
+
+      - name: Push image
+        run: docker push "$IMAGE"
