@@ -56,8 +56,13 @@ jobs:
 
       - name: Push image
         run: |
-          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
-            echo "Image already published, skipping push."
-          else
+          count=$(aws ecr batch-get-image \
+            --repository-name devops-app \
+            --image-ids imageTag="$GITHUB_SHA" \
+            --query 'length(images)' --output text)
+
+          if [ "$count" = "0" ]; then
             docker push "$IMAGE"
+          else
+            echo "Image already published, skipping push."
           fi
